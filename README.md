@@ -1,5 +1,5 @@
 # Cerol
-
+<img src="https://github.com/JoaoVKS/Cerol/blob/main/print.png" alt="sample" width="600">
 Audio- and camera-reactive volumetric 3D lines (tubes / ribbons) in Three.js, with glass, chrome and neon materials plus bloom.
 
 **Live demo: https://joaovks.github.io/Cerol/** (best in Chrome or Edge on desktop; for music from another tab pick *Tab / system audio*).
