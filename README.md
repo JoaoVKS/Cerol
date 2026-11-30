@@ -2,7 +2,9 @@
 
 Audio- and camera-reactive volumetric 3D lines (tubes / ribbons) in Three.js, with glass, chrome and neon materials plus bloom.
 
-## Run
+**Live demo: https://joaovks.github.io/Cerol/** (best in Chrome or Edge on desktop; for music from another tab pick *Tab / system audio*).
+
+## Run locally
 
 ```bash
 node server.mjs        # or: npm start
