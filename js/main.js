@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import { settings as s } from './settings.js';
 import {
-  applyUserDefaults, mergeInto, snapshot, toModuleSource,
+  BUILTIN_DEFAULTS, applyUserDefaults, mergeInto, snapshot, toModuleSource,
   loadSnapshotInto, startupSnapshot, parseSettingsText,
 } from './config.js';
 import { PresetStore, DEFAULT_PRESET } from './presets.js';
@@ -29,7 +29,12 @@ if (presetStore.active !== DEFAULT_PRESET) {
 // ---------------------------------------------------------------- Renderer & scene
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+/** Device pixel ratio (capped at 2) × render scale; capped at 3 so supersampling stays affordable. */
+function pixelRatio() {
+  return Math.min(3, Math.max(0.25, Math.min(window.devicePixelRatio, 2) * s.render.resolution));
+}
+renderer.setPixelRatio(pixelRatio());
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; // applied by OutputPass
 renderer.toneMappingExposure = s.bloom.exposure;
@@ -53,7 +58,7 @@ controls.target.fromArray(s.view.cameraTarget);
 const env = new EnvironmentManager(renderer, scene);
 env.set(s.material.environment);
 
-const post = createPostFX(renderer, scene, view, s.bloom);
+const post = createPostFX(renderer, scene, view, s);
 
 // ---------------------------------------------------------------- Inputs & UI
 const hud = new Hud();
@@ -180,6 +185,18 @@ const actions = {
     controls.autoRotateSpeed = s.view.autoRotateSpeed;
   },
 
+  /** Anti-aliasing mode + render scale. */
+  updateRender() {
+    post.setAntialias(s.render.antialias);
+    if (renderer.getPixelRatio() !== pixelRatio()) onResize();
+  },
+
+  /** Every effect back to neutral (built-in values), keeping the master switch. */
+  resetEffects() {
+    Object.assign(s.effects, BUILTIN_DEFAULTS.effects, { enabled: s.effects.enabled });
+    panel.refresh();
+  },
+
   setCount(n) { ribbons.setCount(n, s); },
   addLine() { s.lines.count = Math.min(48, s.lines.count + 1); ribbons.setCount(s.lines.count, s); panel.refresh(); },
   removeLine() { s.lines.count = Math.max(0, s.lines.count - 1); ribbons.setCount(s.lines.count, s); panel.refresh(); },
@@ -206,6 +223,7 @@ const panel = createPanel(s, actions);
 actions.updateAudio();
 actions.updateBloom();
 actions.updateBackground();
+post.setAntialias(s.render.antialias);
 
 // Audio events
 let lastPresetSwap = 0;
@@ -247,7 +265,7 @@ function onResize() {
   const w = window.innerWidth, h = window.innerHeight;
   view.aspect = w / h;
   view.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(pixelRatio());
   renderer.setSize(w, h);
   post.setSize(w, h);
   webcam.fitBackground(w / h);
@@ -313,6 +331,11 @@ function tick(now) {
   const bloomBoost = s.audio.toEmissive ? Math.min(0.6, a.bass * 0.25 + a.beatPulse * 0.35) : 0;
   post.bloom.strength = s.bloom.strength * (1 + bloomBoost);
 
+  // Audio → screen effects: bass widens the colour split, beats fire glitch bursts.
+  const fxAmount = s.effects.audioAmount;
+  post.drive.aberration = fxAmount * Math.min(0.8, a.bass * 0.6 + a.beatPulse * 0.3);
+  post.drive.glitch = fxAmount * a.beatPulse * 0.8;
+
   controls.update(dt);
   post.render(dt);
   hud.update(dt, a, webcam.metrics);
@@ -335,6 +358,7 @@ function applyAllSettings() {
   actions.updateAudio();
   actions.updateBloom();
   actions.updateControls();
+  actions.updateRender();
   env.set(s.material.environment);
   view.position.fromArray(s.view.cameraPosition);
   controls.target.fromArray(s.view.cameraTarget);

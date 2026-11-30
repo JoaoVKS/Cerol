@@ -19,6 +19,8 @@ Open http://localhost:5173. You need a local server: ES modules don't load from 
 - **Camera** turns the webcam on and off. You can show a PIP preview, use the webcam as the background (glass refracts it) or as a texture on the lines. Webcam motion can drive the line waves and spawn new lines.
 - **Lines**: count, shape (flow, spiral, wave, knot, attractor or mixed), thickness, tube↔ribbon flatness, twist, speed, spread, plus add/remove/regenerate/clear.
 - **Material**: Glass / Chrome / Neon / Mixed presets, hue, the procedural environment (studio strips or RoomEnvironment), and the env backdrop.
+- **Render quality**: anti-aliasing (*Off*, *FXAA*, *SMAA*, *MSAA 4×*, or *MSAA 4× + SMAA*, the default and best) and *Render scale*. Raise the scale above 1 for supersampling (sharper, but heavier on the GPU) or lower it for speed.
+- **Effects**: saturation, contrast, hue shift, chromatic aberration, grain, vignette, pixelate, scanlines and glitch, all applied in one pass. *Audio → effects* makes bass widen the color split and beats fire glitch bursts. *↺ Reset effects* sets everything back to neutral.
 - **Keys**: `H` hides the UI, `R` regenerates, `Space` spawns a pulse line. Drag to orbit and scroll to zoom.
 
 ## Presets and your default look

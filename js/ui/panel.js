@@ -3,6 +3,7 @@ import GUI from 'lil-gui';
 import { PRESETS } from '../render/materials.js';
 import { ENVIRONMENTS } from '../render/environment.js';
 import { SHAPES } from '../lines/paths.js';
+import { AA_MODES } from '../render/postfx.js';
 
 /**
  * @param {object} s        settings
@@ -136,6 +137,29 @@ export function createPanel(s, actions) {
   fb.add(s.view, 'autoRotate').name('Auto-rotate').onChange(actions.updateControls);
   fb.add(s.view, 'autoRotateSpeed', -3, 3, 0.01).name('Rotate speed').onChange(actions.updateControls);
   fb.close();
+
+  // ---------- Render quality ----------
+  const fq = gui.addFolder('Render quality');
+  fq.add(s.render, 'antialias', AA_MODES).name('Anti-aliasing').onChange(actions.updateRender);
+  fq.add(s.render, 'resolution', 0.5, 2, 0.05).name('Render scale').onFinishChange(actions.updateRender);
+  fq.close();
+
+  // ---------- Screen effects ----------
+  const fe = gui.addFolder('Effects');
+  fe.add(s.effects, 'enabled').name('Effects on');
+  fe.add(s.effects, 'saturation', 0, 2.5, 0.01).name('Saturation');
+  fe.add(s.effects, 'contrast', 0.5, 2, 0.01).name('Contrast');
+  fe.add(s.effects, 'hueShift', -0.5, 0.5, 0.005).name('Hue shift');
+  fe.add(s.effects, 'aberration', 0, 1, 0.01).name('Chromatic aberration');
+  fe.add(s.effects, 'grain', 0, 1, 0.01).name('Grain');
+  fe.add(s.effects, 'grainSize', 1, 4, 0.1).name('Grain size');
+  fe.add(s.effects, 'vignette', 0, 1, 0.01).name('Vignette');
+  fe.add(s.effects, 'pixelate', 1, 24, 1).name('Pixelate');
+  fe.add(s.effects, 'scanlines', 0, 1, 0.01).name('Scanlines');
+  fe.add(s.effects, 'glitch', 0, 1, 0.01).name('Glitch');
+  fe.add(s.effects, 'audioAmount', 0, 1, 0.01).name('Audio → effects');
+  fe.add(actions, 'resetEffects').name('↺ Reset effects');
+  fe.close();
 
   return {
     gui,

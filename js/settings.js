@@ -60,6 +60,24 @@ export const settings = {
     threshold: 1.0,
     exposure: 1,
   },
+  render: {
+    antialias: 'msaa+smaa', // 'off' | 'fxaa' | 'smaa' | 'msaa' | 'msaa+smaa'
+    resolution: 1,          // render scale × device pixel ratio (>1 = supersampling)
+  },
+  effects: {
+    enabled: true,
+    saturation: 1,          // 0 = greyscale, >1 = boosted
+    contrast: 1,
+    hueShift: 0,            // turns of the colour wheel
+    aberration: 0,          // chromatic aberration (radial RGB split)
+    grain: 0,
+    grainSize: 1.5,         // CSS pixels
+    vignette: 0,
+    pixelate: 1,            // block size in CSS pixels, 1 = off
+    scanlines: 0,
+    glitch: 0,
+    audioAmount: 0,         // bass → aberration, beats → glitch bursts
+  },
   view: {
     autoRotate: true,
     autoRotateSpeed: 0.35,
