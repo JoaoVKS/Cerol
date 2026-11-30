@@ -2,6 +2,7 @@
   "name": "cerol",
   "version": "1.0.0",
   "description": "Audio and camera reactive 3D ribbons/tubes in Three.js",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {

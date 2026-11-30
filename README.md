@@ -69,3 +69,7 @@ js/ui/panel.js, hud.js  lil-gui panel, meters and toasts
 ```
 
 `window.cerol` exposes the settings and actions in the devtools console, for tweaking.
+
+## License
+
+[MIT](LICENSE)
