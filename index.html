@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cerol — audio &amp; camera reactive 3D ribbons</title>
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <!-- No build step: ES modules resolved from a CDN through an import map. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "lil-gui": "https://cdn.jsdelivr.net/npm/lil-gui@0.20.0/dist/lil-gui.esm.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- Heads-up display: live audio/camera meters, notices and toasts. -->
+  <div id="hud" class="ui">
+    <div id="meters">
+      <div class="meter" data-key="sub"><span>sub</span><b><i></i></b></div>
+      <div class="meter" data-key="bass"><span>bass</span><b><i></i></b></div>
+      <div class="meter" data-key="mid"><span>mid</span><b><i></i></b></div>
+      <div class="meter" data-key="high"><span>high</span><b><i></i></b></div>
+      <div class="meter" data-key="rms"><span>rms</span><b><i></i></b></div>
+      <div class="meter" data-key="motion"><span>cam</span><b><i></i></b></div>
+      <div class="beat-row"><span id="beat-dot"></span><span id="source-label">audio: off</span></div>
+    </div>
+    <div id="notice" hidden></div>
+  </div>
+
+  <div id="toasts" class="ui"></div>
+
+  <!-- Startup prompt: capture APIs need a user click, so the source is chosen here. -->
+  <div id="audio-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="audio-modal-title" hidden>
+    <div class="modal-card">
+      <h2 id="audio-modal-title">Choose an audio source</h2>
+      <p class="modal-lead">The lines react to sound. Pick what they should listen to:</p>
+
+      <div class="modal-options">
+        <button type="button" class="modal-option" data-source="mic">
+          <span class="modal-icon" aria-hidden="true">🎙</span>
+          <span><b>Microphone</b><small>Room sound, voice, instruments.</small></span>
+        </button>
+        <button type="button" class="modal-option" data-source="system">
+          <span class="modal-icon" aria-hidden="true">🔊</span>
+          <span><b>Tab / system audio</b><small>Music playing in another tab or app.</small></span>
+        </button>
+      </div>
+
+      <p class="modal-help">
+        For <b>tab audio</b>, the browser asks you to pick something to share. Choose the tab that plays
+        the music and turn on <b>“Share tab audio”</b>. On Windows you can also pick the entire screen with
+        <b>“Share system audio”</b>. The video is ignored.
+      </p>
+      <p class="modal-error" role="alert" hidden></p>
+
+      <button type="button" class="modal-skip" data-source="off">Continue without audio</button>
+    </div>
+  </div>
+
+  <!-- Webcam picture-in-picture preview (the same element feeds the VideoTexture). -->
+  <video id="cam-preview" class="ui" playsinline muted hidden></video>
+
+  <div id="hint" class="ui">H hide UI · R regenerate · Space pulse</div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

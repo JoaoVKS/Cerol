@@ -1,0 +1,8 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local editor / agent settings
+.vscode/
+.claude/settings.local.json
